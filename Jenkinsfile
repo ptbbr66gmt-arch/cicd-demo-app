@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'REPO_URL', defaultValue: 'https://github.com/<ВАШ_ЮЗЕР>/cicd-demo-app.git', description: 'HTTPS URL of the repository')
+        string(name: 'REPO_URL', defaultValue: 'https://github.com/ptbbr66gmt-arch/cicd-demo-app.git', description: 'HTTPS URL of the repository')
         string(name: 'GIT_BRANCH', defaultValue: 'master', description: 'Branch to build')
         booleanParam(name: 'RUN_TESTS', defaultValue: true, description: 'Run unit tests')
         booleanParam(name: 'DEPLOY', defaultValue: false, description: 'Allow local deploy')
