@@ -1,7 +1,5 @@
 import unittest
 from unittest.mock import MagicMock
-from urllib.parse import urlparse, parse_qs
-import json
 from src.app import CalculatorHandler
 
 
