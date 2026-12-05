@@ -1,39 +1,41 @@
-"""
-calculator.py
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import urlparse, parse_qs
+import json
 
-A simple arithmetic module for demonstration purposes in a CI/CD pipeline.
-
-This module provides four basic math operations:
-- add(a, b): return the sum of two numbers
-- subtract(a, b): return the difference of two numbers
-- multiply(a, b): return the product of two numbers
-- divide(a, b): return the quotient of two numbers, with division-by-zero handling
-
-This code is designed to be used with accompanying unit tests in a GitHub Actions
-CI workflow. It is compatible with Python 3.10+ and works on Windows, Linux, and macOS.
-
-Author: Michael Saunders
-License: MIT
-"""
+from src.calculator import Calculator
 
 
-def add(a, b):
-    """Return the sum of a and b."""
-    return a + b
+class CalculatorHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        parsed = urlparse(self.path)
+
+        if parsed.path == "/health":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "ok"}).encode())
+            return
+
+        if parsed.path == "/add":
+            params = parse_qs(parsed.query)
+
+            try:
+                a = int(params["a"][0])
+                b = int(params["b"][0])
+                result = Calculator.add(a, b)
+            except (KeyError, ValueError, IndexError):
+                self.send_error(400, "Invalid parameters")
+                return
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"result": result}).encode())
+            return
+
+        self.send_error(404, "Not found")
 
 
-def subtract(a, b):
-    """Return the difference of a and b."""
-    return a - b
-
-
-def multiply(a, b):
-    """Return the product of a and b."""
-    return a * b
-
-
-def divide(a, b):
-    """Return the quotient of a and b. Raises ZeroDivisionError if b is 0."""
-    if b == 0:
-        raise ZeroDivisionError("Division by zero is not allowed.")
-    return a / b
+if name == "main":
+    server = HTTPServer(("0.0.0.0", 8080), CalculatorHandler)
+    server.serve_forever()
