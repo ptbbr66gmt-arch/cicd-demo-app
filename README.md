@@ -1,4 +1,11 @@
+# CI/CD Demo App (локальный Jenkins + Docker + Ansible)
 
+## Запуск тестов
+```bash
+python3 -m unittest discover -s tests -v
+coverage run -m unittest discover -s tests
+coverage xml -o coverage.xml
+flake8 src tests
 # 🚀 CI/CD Demo App (Python)
 
 ![CI](https://github.com/ThisIsMikeyS/cicd-demo-app/actions/workflows/python-app.yml/badge.svg)
