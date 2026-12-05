@@ -1,1 +1,40 @@
+---
+- name: Deploy student-app container on localhost
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    image_name: "{{ image_name }}"          # передаётся из Jenkins
+    app_port: "{{ app_port | default(18080) }}"
+    container_name: student-app
+
+  tasks:
+    - name: Ensure container is present and running
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "127.0.0.1:{{ app_port }}:8080"
+        comparisons:
+          image: strict
+        recreate: false          # идемпотентность
+
+    - name: Wait for health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ app_port }}/health"
+        method: GET
+        status_code: 200
+        return_content: true
+        body_format: json
+      register: health
+      until: health.status == 200 and health.json.status == "ok"
+      retries: 12
+      delay: 5
+
+    - name: Show health response
+      ansible.builtin.debug:
+        var: health.json
 
